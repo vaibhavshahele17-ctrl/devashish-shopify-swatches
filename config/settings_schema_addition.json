@@ -1,0 +1,59 @@
+{
+  "name": "Product Swatches",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Color Swatch Settings"
+    },
+    {
+      "type": "paragraph",
+      "content": "Configure how product color swatches appear on your product pages."
+    },
+    {
+      "type": "select",
+      "id": "swatch_style",
+      "label": "Swatch Style",
+      "options": [
+        {
+          "value": "circular",
+          "label": "Circular Color Swatches"
+        },
+        {
+          "value": "square",
+          "label": "Square Image Swatches"
+        }
+      ],
+      "default": "circular",
+      "info": "Circular shows solid colors, Square shows product images"
+    },
+    {
+      "type": "range",
+      "id": "swatch_size",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Swatch Size",
+      "default": 40,
+      "info": "Size of each swatch in pixels"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_labels",
+      "label": "Show Color Names",
+      "default": true,
+      "info": "Display color name below each swatch"
+    },
+    {
+      "type": "header",
+      "content": "Advanced Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_swatch_tooltips",
+      "label": "Enable Hover Tooltips",
+      "default": true,
+      "info": "Show color name on hover"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{% comment %}
+  Product Color Swatches
+  Devashish Enterprise - Custom Shopify Theme Component
+  
+  Usage: {% render 'product-color-swatches' %}
+  
+  Features:
+  - Circular or Square swatch styles
+  - Automatic color detection
+  - Sold out badges
+  - Variant image support
+{% endcomment %}
+
+{% assign swatch_style = settings.swatch_style | default: 'circular' %}
+{% assign swatch_size = settings.swatch_size | default: 40 %}
+{% assign show_labels = settings.show_variant_labels | default: true %}
+
+{% comment %} Get color option (usually option1, but check all options) {% endcomment %}
+{% assign color_option = '' %}
+{% for option in product.options_with_values %}
+  {% assign option_name = option.name | downcase %}
+  {% if option_name contains 'color' or option_name contains 'colour' %}
+    {% assign color_option = option.position %}
+    {% break %}
+  {% endif %}
+{% endfor %}
+
+{% if color_option != '' %}
+<div class="product-swatches" data-style="{{ swatch_style }}">
+  <div class="swatches-container">
+    
+    {% for variant in product.variants %}
+      {% assign color_name = '' %}
+      {% if color_option == 1 %}
+        {% assign color_name = variant.option1 %}
+      {% elsif color_option == 2 %}
+        {% assign color_name = variant.option2 %}
+      {% elsif color_option == 3 %}
+        {% assign color_name = variant.option3 %}
+      {% endif %}
+      
+      {% if color_name != '' %}
+        {% assign color_slug = color_name | downcase | replace: ' ', '-' %}
+        
+        <div class="swatch-item {% if swatch_style == 'circular' %}swatch-circular{% else %}swatch-square{% endif %}" 
+             data-variant-id="{{ variant.id }}"
+             data-color="{{ color_name }}">
+          
+          <input type="radio" 
+                 id="swatch-{{ product.id }}-{{ variant.id }}" 
+                 name="color-swatch-{{ product.id }}" 
+                 value="{{ variant.id }}"
+                 data-variant-id="{{ variant.id }}"
+                 {% if forloop.first %}checked{% endif %}
+                 {% unless variant.available %}disabled{% endunless %}>
+          
+          <label for="swatch-{{ product.id }}-{{ variant.id }}" 
+                 style="width: {{ swatch_size }}px; height: {{ swatch_size }}px;"
+                 class="swatch-label-item"
+                 data-color="{{ color_slug }}"
+                 title="{{ color_name }}{% unless variant.available %} - Sold Out{% endunless %}">
+            
+            {% if swatch_style == 'square' and variant.featured_image %}
+              <img src="{{ variant.featured_image | img_url: '100x100' }}" 
+                   alt="{{ color_name }}"
+                   loading="lazy">
+            {% endif %}
+            
+            {% unless variant.available %}
+              <span class="sold-out-badge">SOLD</span>
+            {% endunless %}
+            
+            {% if variant.compare_at_price > variant.price %}
+              <span class="sale-badge">SALE</span>
+            {% endif %}
+          </label>
+          
+          {% if show_labels %}
+            <span class="swatch-name">{{ color_name }}</span>
+          {% endif %}
+        </div>
+        
+      {% endif %}
+    {% endfor %}
+    
+  </div>
+</div>
+
+{% comment %} Hidden select for Shopify's variant picker {% endcomment %}
+<select name="id" id="ProductSelect-{{ product.id }}" class="product-variant-select" style="display: none;">
+  {% for variant in product.variants %}
+    <option value="{{ variant.id }}" 
+            {% if variant == product.selected_or_first_available_variant %}selected{% endif %}
+            {% unless variant.available %}disabled{% endunless %}>
+      {{ variant.title }} - {{ variant.price | money }}
+    </option>
+  {% endfor %}
+</select>
+
+{% endif %}
